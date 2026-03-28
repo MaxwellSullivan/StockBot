@@ -1,553 +1,928 @@
 <!DOCTYPE html>
-
 <html lang="en">
 <head>
-<meta charset="utf-8"/>
-<title>Stock Decision Bot</title>
-<link rel="icon" href="./favicon.ico" sizes="any">
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
-<!-- Charts -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<!-- Zoom / pan plugin (used for main chart, optional) -->
-<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.umd.min.js"></script>
-<style>
-    body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #0b1020;
-      color: #f5f5f5;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
-      padding: 20px;
-    }
-    .container {
-      max-width: 1100px;
-      width: 100%;
-      background: #141a33;
-      border-radius: 16px;
-      padding: 20px 24px 28px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
-    }
-    h1 {
-      margin-top: 0;
-      margin-bottom: 0.25rem;
-    }
-    .subtitle {
-      font-size: 0.9rem;
-      color: #8f96c7;
-      margin-bottom: 1.25rem;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pattern Match Projection</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --panel: #121a30;
+      --panel-2: #18223d;
+      --text: #e8eefc;
+      --muted: #9db0dd;
+      --accent: #7aa2ff;
+      --border: #2a375e;
+      --good: #7ee787;
+      --warn: #ffb86b;
+      --danger: #ff7b72;
     }
 
-    /* Top form */
-    form {
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, Arial, sans-serif;
+      background: linear-gradient(180deg, #0a0f1d 0%, #0f1730 100%);
+      color: var(--text);
+    }
+
+    a { color: #9cc0ff; }
+
+    .wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+    }
+
+    p {
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .top-links {
+      margin-top: 10px;
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      align-items: center;
-      margin-bottom: 1rem;
     }
+
+    .top-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(24, 34, 61, 0.9);
+      border: 1px solid var(--border);
+      text-decoration: none;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .panel {
+      background: rgba(18, 26, 48, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .controls {
+      display: grid;
+      gap: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
     label {
-      font-size: 0.9rem;
-    }
-    input[type="text"],
-    input[type="number"],
-    input[type="date"] {
-      flex: 1 1 140px;
-      padding: 8px 10px;
-      border-radius: 999px;
-      border: 1px solid #303656;
-      background: #0e1430;
-      color: #fff;
-      outline: none;
-    }
-    input::placeholder {
-      color: #59608d;
-    }
-    button {
-      padding: 8px 16px;
-      border-radius: 999px;
-      border: none;
-      background: #4f46e5;
-      color: #fff;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.05s ease, box-shadow 0.05s ease, background 0.15s ease;
-      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.45);
-      min-width: 120px;
-    }
-    button:disabled {
-      background: #30345f;
-      cursor: default;
-      box-shadow: none;
-      transform: none;
-    }
-    button:not(:disabled):hover {
-      transform: translateY(-1px);
-      box-shadow: 0 10px 24px rgba(79, 70, 229, 0.6);
+      font-size: 0.92rem;
+      color: var(--muted);
     }
 
-    /* Status + progress */
-    .status {
-      font-size: 0.85rem;
-      color: #a5acd9;
-      min-height: 1.25em;
-      margin-bottom: 0.5rem;
-    }
-    .status.error {
-      color: #f97373;
-    }
-    .progress-wrapper {
+    input[type="number"], input[type="text"], input[type="file"], select {
       width: 100%;
-      height: 12px;
-      border-radius: 999px;
-      background: #1c2340;
-      overflow: hidden;
-      margin-bottom: 0.35rem;
-    }
-    .progress-bar {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #22c55e, #eab308, #ef4444);
-      transition: width 0.08s linear;
-    }
-    .progress-text {
-      font-size: 0.8rem;
-      color: #8f96c7;
-      margin-bottom: 0.35rem;
-    }
-    .eta-text {
-      font-size: 0.75rem;
-      color: #a5acd9;
-      margin-bottom: 0.75rem;
-      min-height: 1em;
-    }
-
-    /* Layout: sidebar + main panel */
-    .layout {
-      display: flex;
-      gap: 18px;
-      margin-top: 14px;
-    }
-    .sidebar {
-      width: 220px;
-      min-width: 180px;
-      background: #10162c;
+      padding: 10px 12px;
       border-radius: 12px;
-      border: 1px solid #272f4e;
-      padding: 10px 10px 12px;
-      display: flex;
-      flex-direction: column;
-      max-height: 520px;
-    }
-    .sidebar-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-    .sidebar-title {
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #8f96c7;
-    }
-    .saved-clear-btn {
-      font-size: 0.75rem;
-      padding: 4px 10px;
-      min-width: 0;
-      background: #1f2937;
-      box-shadow: none;
-    }
-    .saved-clear-btn:hover {
-      box-shadow: none;
-      transform: translateY(-1px);
-      background: #374151;
-    }
-    .saved-scroll {
-      overflow-y: auto;
-      padding-right: 2px;
-      scrollbar-width: none;
-    }
-    .saved-scroll::-webkit-scrollbar {
-      width: 0;
-      height: 0;
-    }
-    .saved-empty {
-      font-size: 0.8rem;
-      color: #9ca3af;
-      padding: 4px 2px;
-    }
-    .saved-btn {
-      width: 100%;
-      text-align: left;
-      border-radius: 10px;
-      border: 1px solid transparent;
-      background: #0f172a;
-      padding: 6px 8px;
-      margin-bottom: 6px;
-      cursor: pointer;
-      box-shadow: none;
-      min-width: 0;
-    }
-    .saved-btn:hover {
-      background: #111827;
-      border-color: #4f46e5;
-      box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.4);
-      transform: translateY(0);
-    }
-    .saved-symbol {
-      font-weight: 600;
-      font-size: 0.9rem;
-    }
-    .saved-profit-positive {
-      color: #4ade80;
-      font-size: 0.8rem;
-    }
-    .saved-profit-negative {
-      color: #f97373;
-      font-size: 0.8rem;
-    }
-    .saved-sub {
-      font-size: 0.78rem;
-      color: #9ca3af;
-    }
-    .saved-reload,
-    .saved-delete {
-      font-size: 0.8rem;
-      cursor: pointer;
-      color: #6b7280;
-      user-select: none;
-      margin-left: 6px;
-    }
-    .saved-reload {
-      position: relative;
-      top: 1px;
-      transform: translateX(1px);
-    }
-    .saved-delete {
-      position: relative;
-      top: -1px;
-    }
-    .saved-reload:hover {
-      color: #22c55e;
-    }
-    .saved-delete:hover {
-      color: #f97373;
-    }
-    .saved-icon-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0px;
-    }
-    .main-panel {
-      flex: 1 1 auto;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-    #chart {
-      max-height: 380px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font: inherit;
     }
 
-    @media (max-width: 768px) {
-      .layout {
-        flex-direction: column;
-      }
-      .sidebar {
-        width: 100%;
-        max-height: none;
-      }
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--accent);
+      color: white;
     }
 
-    /* Summary cards */
-    .card-row {
-      display: flex;
-      flex-wrap: wrap;
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .subtle-btn { background: #263459; }
+    .danger-btn { background: #5a2630; }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
       margin-top: 14px;
     }
-    .card {
-      flex: 1 1 220px;
-      background: #10162c;
-      border-radius: 12px;
-      padding: 10px 12px;
-      border: 1px solid #272f4e;
-      font-size: 0.86rem;
-    }
-    .card-title {
-      font-size: 0.8rem;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: #8f96c7;
-      margin-bottom: 4px;
-    }
-    .card-main {
-      font-size: 1.1rem;
-      font-weight: 600;
-      margin-bottom: 2px;
-    }
-    .card-sub {
-      font-size: 0.8rem;
-      color: #a5acd9;
+
+    .stat {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
     }
 
-    /* ---- Sandbox / Portfolio Playground styles ---- */
-    .portfolio-section {
-      margin-top: 8px;
+    .stat .k {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 4px;
     }
-    .portfolio-box {
-      background: #10162c;
+
+    .stat .v {
+      font-weight: 800;
+      font-size: 1.1rem;
+    }
+
+    .message {
+      margin-top: 12px;
+      padding: 12px;
       border-radius: 12px;
-      border: 1px solid #272f4e;
-      padding: 12px 12px 16px;
+      border: 1px solid var(--border);
+      background: rgba(24, 34, 61, 0.8);
+      color: var(--muted);
+      white-space: pre-wrap;
     }
-    .portfolio-title {
-      font-size: 1rem;
+
+    .results-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+      font-size: 0.92rem;
+    }
+
+    .results-table th,
+    .results-table td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .results-table th {
+      color: var(--muted);
       font-weight: 600;
-      margin-bottom: 6px;
     }
-    .portfolio-subtitle {
+
+    .chart-wrap {
+      height: 480px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #203056;
+      border: 1px solid var(--border);
+      color: var(--muted);
       font-size: 0.8rem;
-      color: #9ca3af;
-      margin-bottom: 10px;
-    }
-    .portfolio-form-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
+      margin-right: 8px;
       margin-bottom: 8px;
     }
-    .portfolio-form-row label {
-      font-size: 0.8rem;
-      color: #a5acd9;
-    }
-    .portfolio-rows-header,
-    .pf-row {
+
+    .library-list {
+      margin-top: 12px;
       display: grid;
-      grid-template-columns: 1.2fr 1.1fr 1fr 40px;
-      gap: 6px;
-      align-items: center;
-      margin-bottom: 4px;
-    }
-    .portfolio-rows-header {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #8f96c7;
-      margin-top: 8px;
-      margin-bottom: 4px;
-    }
-    .pf-row input {
-      width: 100%;
-      border-radius: 999px;
-    }
-    .pf-row-remove {
-      min-width: 0;
-      padding: 4px 0;
-      text-align: center;
-      background: #1f2937;
-      box-shadow: none;
-    }
-    .pf-row-remove:hover {
-      background: #b91c1c;
-    }
-    .portfolio-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin: 10px 0 10px;
-    }
-    .portfolio-actions button {
-      min-width: 220px;
+      gap: 8px;
+      max-height: 320px;
+      overflow: auto;
     }
 
-    .pf-progress-wrapper {
-      width: 100%;
-      height: 8px;
-      border-radius: 999px;
-      background: #1c2340;
-      overflow: hidden;
-      margin-bottom: 4px;
-    }
-    .pf-progress-bar {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #22c55e, #eab308, #ef4444);
-      transition: width 0.08s linear;
-    }
-    .pf-progress-text {
-      font-size: 0.75rem;
-      color: #8f96c7;
-      margin-bottom: 6px;
+    .library-item {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      border-radius: 12px;
+      padding: 10px;
+      display: grid;
+      gap: 8px;
     }
 
-    .portfolio-chart-wrapper {
-      margin-top: 6px;
-      background: #0f1628;
-      border-radius: 10px;
-      border: 1px solid #272f4e;
-      padding: 8px 10px 10px;
-    }
-    .portfolio-chart-title {
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #8f96c7;
-      margin-bottom: 6px;
-    }
-    #pf-chart-portfolio {
-      max-height: 260px;
-    }
-  
-    /* ---- Quick / Precise segmented toggle (pill) ---- */
-    .segmented-toggle {
-      display: inline-flex;
-      align-items: center;
-      background: #4f46e5;
-      border-radius: 999px;
-      padding: 4px;
-      gap: 4px;
-      box-shadow: 0 10px 22px rgba(124, 58, 237, 0.30);
-      user-select: none;
-    }
-    .segmented-toggle input {
-      position: absolute;
-      opacity: 0;
-      pointer-events: none;
-    }
-    .segmented-toggle label {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 8px 14px;
-      border-radius: 999px;
+    .library-item-title {
       font-weight: 700;
-      font-size: 0.85rem;
-      line-height: 1;
-      white-space: nowrap;
-      cursor: pointer;
-      color: #ffffff;
-      transition: background 0.15s ease, color 0.15s ease, transform 0.05s ease;
-    }
-    .segmented-toggle input:checked + label {
-      background: #ffffff;
-      color: #4f46e5;
-      box-shadow: 0 6px 14px rgba(0,0,0,0.20);
-    }
-    .segmented-toggle label:active {
-      transform: translateY(1px);
-    }
-    .segmented-toggle input:focus-visible + label {
-      outline: 2px solid rgba(255,255,255,0.9);
-      outline-offset: 2px;
     }
 
-</style>
+    .library-item-meta {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .library-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .small-btn {
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+    }
+
+    .tiny-note {
+      color: var(--muted);
+      font-size: 0.83rem;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
-<!-- Primary UI box -->
-<div class="container">
-<h1>Stock Decision Bot</h1>
-<div class="subtitle">
-      Enter a symbol or company name &amp; it will find the best recommendation to earn the most profit
-    </div>
-<form id="symbol-form">
-<label for="symbol-input">Symbol / Name:</label>
-<input id="symbol-input" placeholder="e.g. NVDA or Apple" required="" type="text"/>
-<button id="run-button" type="submit">Run</button><div aria-label="Run mode" class="segmented-toggle" id="mode-seg" role="group"><input checked="checked" id="mode-quick" name="run-mode" type="radio" value="quick"/><label for="mode-quick">Quick</label><input id="mode-precise" name="run-mode" type="radio" value="precise"/><label for="mode-precise">Precise</label></div>
-</form>
-<div class="status" id="status"></div>
-<div class="progress-wrapper">
-<div class="progress-bar" id="progress-bar"></div>
-</div>
-<div class="progress-text" id="progress-text">Idle</div>
-<div class="progress-text eta-text" id="eta-text"></div>
-<div class="layout">
-<!-- Left: saved symbols -->
-<aside class="sidebar">
-<div class="sidebar-header">
-<div class="sidebar-title">Saved symbols</div>
-<button class="saved-clear-btn" id="reload-saved" type="button" title="Reload all saved symbols (Precise preferred)">
-  Reload
-</button>
-</div>
-<div class="saved-scroll" id="saved-list"></div>
-</aside>
-<!-- Right: main chart + cards -->
-<section class="main-panel">
-<canvas id="chart"></canvas>
-<div class="card-row">
-<div class="card">
-<div class="card-title">Recommendation</div>
-<div class="card-main" id="decision-text">–</div>
-<div class="card-sub" id="decision-extra"></div>
-</div>
-<div class="card">
-<div class="card-title">Best Thresholds</div>
-<div class="card-main" id="thresholds-text">–</div>
-<div class="card-sub" id="thresholds-extra"></div>
-</div>
-<div class="card">
-<div class="card-title">Simulation Result</div>
-<div class="card-main" id="profit-text">–</div>
-<div class="card-sub" id="profit-extra"></div>
-</div>
-</div>
-</section>
-</div>
-</div>
-<!-- Second root box: Sandbox -->
-<!-- <div class="container">
-    <h1>Sandbox</h1>
-    <div class="subtitle">
-      Experiment with a portfolio using a shared wallet, and compare your inputs with an optimized strategy.
+  <div class="wrap">
+    <h1>Pattern Match Projection</h1>
+    <p>Upload a CSV, save it as a named dataset, and project the next mean days from the top historical pattern matches using the CSV’s latest date as the reference start date.</p>
+
+    <div class="top-links">
+      <a class="top-link" href="https://www.nasdaq.com/market-activity/stocks/nvda/historical" target="_blank" rel="noopener noreferrer">Nasdaq NVDA historical data</a>
     </div>
 
-    <div class="portfolio-section">
-      <div class="portfolio-box">
-        <div class="portfolio-title">Portfolio Playground</div>
-        <div class="portfolio-subtitle">
-          Build a mini portfolio, simulate all stocks with one shared wallet, and compare manual vs optimized results.
-        </div>
+    <div class="grid">
+      <div class="panel">
+        <div class="controls">
+          <div class="field">
+            <label for="csvFile">CSV file</label>
+            <input id="csvFile" type="file" accept=".csv" />
+          </div>
 
-        <div class="portfolio-form-row">
-          <label for="pf-start-cash">Start cash:</label>
-          <input id="pf-start-cash" type="number" value="4000" min="0" step="1" />
-          <label for="pf-start-date">Start date:</label>
-          <input id="pf-start-date" type="date" />
-        </div>
+          <div class="field">
+            <label for="datasetName">Dataset name</label>
+            <input id="datasetName" type="text" placeholder="Example: NVDA" value="NVDA" />
+          </div>
 
-        <div class="portfolio-rows-header">
-          <div>Stock (symbol or name)</div>
-          <div>Initial price (optional)</div>
-          <div>Amount held</div>
-          <div></div>
-        </div>
-        <div id="pf-rows"></div>
+          <div class="row">
+            <button id="saveBtn" class="subtle-btn">Save uploaded dataset</button>
+            <button id="sampleBtn" class="subtle-btn">Load sample data</button>
+          </div>
 
-        <div class="portfolio-actions">
-          <button type="button" id="pf-add-row">Add stock</button>
-          <button type="button" id="pf-run-portfolio">
-            Run portfolio (manual + optimized)
-          </button>
-        </div>
+          <div class="row">
+            <div class="field">
+              <label for="latestWindow">Latest window</label>
+              <input id="latestWindow" type="number" min="10" value="90" />
+            </div>
+            <div class="field">
+              <label for="topK">Top matches</label>
+              <input id="topK" type="number" min="1" max="50" value="10" />
+            </div>
+          </div>
 
-        <div class="pf-progress-wrapper">
-          <div id="pf-progress-bar" class="pf-progress-bar"></div>
-        </div>
-        <div id="pf-progress-text" class="pf-progress-text">Idle</div>
+          <div class="row">
+            <div class="field">
+              <label for="minPattern">Min pattern length</label>
+              <input id="minPattern" type="number" min="2" value="7" />
+            </div>
+            <div class="field">
+              <label for="maxPattern">Max pattern length</label>
+              <input id="maxPattern" type="number" min="2" value="90" />
+            </div>
+          </div>
 
-        <div class="portfolio-chart-wrapper">
-          <div class="portfolio-chart-title">Portfolio total value</div>
-          <canvas id="pf-chart-portfolio"></canvas>
+          <div class="row">
+            <div class="field">
+              <label for="projectedDays">Projected days</label>
+              <input id="projectedDays" type="number" min="1" max="180" value="30" />
+            </div>
+            <div class="field">
+              <label for="overlapThreshold">No-overlap threshold %</label>
+              <input id="overlapThreshold" type="number" min="0" max="100" step="0.1" value="90" />
+            </div>
+          </div>
+
+          <div class="row">
+            <button id="runBtn">Run analysis</button>
+            <button id="deleteAllBtn" class="danger-btn">Delete saved datasets</button>
+          </div>
+
+          <div id="message" class="message">Upload a CSV with Date and Close/Last columns, then click Save uploaded dataset or Run analysis.</div>
+
+          <div>
+            <div class="tiny-note">Saved library</div>
+            <div id="libraryList" class="library-list"></div>
+            <div class="tiny-note">Browser cookies are too small for full CSV tables, so this saves datasets in local storage instead. That keeps your named files available in the browser reliably.</div>
+          </div>
         </div>
       </div>
+
+      <div class="panel">
+        <div>
+          <span class="pill" id="pillPrices">Rows: 0</span>
+          <span class="pill" id="pillLatest">Latest: -</span>
+          <span class="pill" id="pillMatches">Matches kept: 0</span>
+          <span class="pill" id="pillProjection">Projected days: 0</span>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><div class="k">Projection start date</div><div class="v" id="statStartDate">-</div></div>
+          <div class="stat"><div class="k">Projection end date</div><div class="v" id="statEndDate">-</div></div>
+          <div class="stat"><div class="k">Projected first date price</div><div class="v" id="statDay1">-</div></div>
+          <div class="stat"><div class="k">Projected last date price</div><div class="v" id="statDayLast">-</div></div>
+          <div class="stat"><div class="k">Projected change</div><div class="v" id="statChange">-</div></div>
+          <div class="stat"><div class="k">Best similarity</div><div class="v" id="statBest">-</div></div>
+        </div>
+
+        <div class="chart-wrap">
+          <canvas id="chart"></canvas>
+        </div>
+
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Length</th>
+              <th>Similarity</th>
+              <th>Historical range</th>
+              <th>Scale factor</th>
+            </tr>
+          </thead>
+          <tbody id="resultsBody"></tbody>
+        </table>
+      </div>
     </div>
-  </div> -->
-<!-- App logic -->
-<script src="main.js"></script>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'pattern-match-datasets-v1';
+    let uploadedDataset = null;
+    let activeDataset = null;
+    let chartInstance = null;
+
+    function parseCsvLine(line) {
+      const out = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === ',' && !inQuotes) {
+          out.push(current.trim());
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      out.push(current.trim());
+      return out;
+    }
+
+    function parseDateToIso(value) {
+      const raw = String(value || '').trim();
+      if (!raw) return null;
+
+      const isoMatch = raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (isoMatch) return raw;
+
+      const slashMatch = raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (slashMatch) {
+        const month = slashMatch[1].padStart(2, '0');
+        const day = slashMatch[2].padStart(2, '0');
+        const year = slashMatch[3];
+        return `${year}-${month}-${day}`;
+      }
+
+      const asDate = new Date(raw);
+      if (!Number.isNaN(asDate.getTime())) {
+        const year = asDate.getFullYear();
+        const month = String(asDate.getMonth() + 1).padStart(2, '0');
+        const day = String(asDate.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      }
+
+      return null;
+    }
+
+    function formatIsoDate(iso) {
+      if (!iso) return '-';
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function addDaysIso(iso, days) {
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() + days);
+      const year = dt.getFullYear();
+      const month = String(dt.getMonth() + 1).padStart(2, '0');
+      const day = String(dt.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function parseDatasetFromCsvText(text, preferredName) {
+      const lines = text.split(/\r?\n/).filter(line => line.trim().length > 0);
+      if (lines.length < 2) throw new Error('CSV appears empty.');
+
+      const headers = parseCsvLine(lines[0]);
+      const dateIndex = headers.findIndex(h => h.toLowerCase() === 'date');
+      const closeIndex = headers.findIndex(h => {
+        const v = h.toLowerCase();
+        return v === 'close/last' || v === 'close';
+      });
+
+      if (dateIndex === -1) throw new Error('Could not find a Date column.');
+      if (closeIndex === -1) throw new Error('Could not find a Close/Last or Close column.');
+
+      const rows = [];
+      for (let i = 1; i < lines.length; i++) {
+        const row = parseCsvLine(lines[i]);
+        const isoDate = parseDateToIso(row[dateIndex]);
+        const rawClose = (row[closeIndex] || '').replace(/[$,]/g, '').trim();
+        const close = Number(rawClose);
+        if (isoDate && Number.isFinite(close)) {
+          rows.push({ date: isoDate, close });
+        }
+      }
+
+      if (!rows.length) throw new Error('No usable Date + Close rows were found.');
+
+      rows.sort((a, b) => a.date.localeCompare(b.date));
+      const latestDate = rows[rows.length - 1].date;
+      const baseName = (preferredName || 'DATASET').trim() || 'DATASET';
+      const savedName = `${baseName.toUpperCase()} ${latestDate}`;
+
+      return {
+        id: `${savedName}__${Date.now()}`,
+        baseName: baseName.toUpperCase(),
+        savedName,
+        latestDate,
+        createdAt: new Date().toISOString(),
+        rows,
+      };
+    }
+
+    function getClosePrices(dataset) {
+      return dataset.rows.map(r => r.close);
+    }
+
+    function getStoredDatasets() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function setStoredDatasets(datasets) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(datasets));
+    }
+
+    function saveDataset(dataset) {
+      const datasets = getStoredDatasets();
+      const filtered = datasets.filter(d => d.savedName !== dataset.savedName);
+      filtered.unshift(dataset);
+      setStoredDatasets(filtered);
+      renderLibrary();
+    }
+
+    function deleteDataset(id) {
+      const datasets = getStoredDatasets().filter(d => d.id !== id);
+      setStoredDatasets(datasets);
+      if (activeDataset && activeDataset.id === id) activeDataset = null;
+      renderLibrary();
+    }
+
+    function deleteAllDatasets() {
+      localStorage.removeItem(STORAGE_KEY);
+      activeDataset = null;
+      renderLibrary();
+      setMessage('Deleted all saved datasets.');
+    }
+
+    function loadDatasetById(id) {
+      const datasets = getStoredDatasets();
+      const found = datasets.find(d => d.id === id);
+      if (!found) return;
+      activeDataset = found;
+      document.getElementById('datasetName').value = found.baseName;
+      setMessage(`Loaded saved dataset: ${found.savedName}`);
+    }
+
+    function renderLibrary() {
+      const list = document.getElementById('libraryList');
+      const datasets = getStoredDatasets();
+      list.innerHTML = '';
+
+      if (!datasets.length) {
+        list.innerHTML = '<div class="tiny-note">No saved datasets yet.</div>';
+        return;
+      }
+
+      for (const dataset of datasets) {
+        const item = document.createElement('div');
+        item.className = 'library-item';
+        item.innerHTML = `
+          <div class="library-item-title">${dataset.savedName}</div>
+          <div class="library-item-meta">${dataset.rows.length} rows · latest date ${formatIsoDate(dataset.latestDate)}</div>
+          <div class="library-actions">
+            <button class="small-btn subtle-btn" data-load-id="${dataset.id}">Load</button>
+            <button class="small-btn danger-btn" data-delete-id="${dataset.id}">Delete</button>
+          </div>
+        `;
+        list.appendChild(item);
+      }
+
+      list.querySelectorAll('[data-load-id]').forEach(btn => {
+        btn.addEventListener('click', () => loadDatasetById(btn.getAttribute('data-load-id')));
+      });
+
+      list.querySelectorAll('[data-delete-id]').forEach(btn => {
+        btn.addEventListener('click', () => deleteDataset(btn.getAttribute('data-delete-id')));
+      });
+    }
+
+    function similarityWithScaling(target, section) {
+      let denom = 0;
+      let numer = 0;
+      for (let i = 0; i < target.length; i++) {
+        denom += target[i] * target[i];
+        numer += target[i] * section[i];
+      }
+
+      const scaleFactor = denom === 0 ? 0 : numer / denom;
+      const scaledTarget = target.map(v => v * scaleFactor);
+
+      let errorSum = 0;
+      let magnitudeSum = 0;
+      for (let i = 0; i < scaledTarget.length; i++) {
+        errorSum += Math.abs(scaledTarget[i] - section[i]);
+        magnitudeSum += Math.abs(section[i]);
+      }
+
+      let similarityPercent;
+      if (magnitudeSum === 0) {
+        similarityPercent = errorSum === 0 ? 100 : 0;
+      } else {
+        const normalizedError = errorSum / magnitudeSum;
+        similarityPercent = Math.max(0, (1 - normalizedError) * 100);
+      }
+
+      return { scaleFactor, scaledTarget, similarityPercent };
+    }
+
+    function rangesOverlap(start1, end1, start2, end2) {
+      return !(end1 < start2 || end2 < start1);
+    }
+
+    function findBestMatchForLength(target, historicalPrices, projectedDays) {
+      const n = target.length;
+      if (historicalPrices.length < n) return null;
+
+      let best = null;
+      let bestScore = -1;
+
+      for (let start = 0; start <= historicalPrices.length - n; start++) {
+        const section = historicalPrices.slice(start, start + n);
+        const { scaleFactor, scaledTarget, similarityPercent } = similarityWithScaling(target, section);
+        const end = start + n;
+        const futureSection = historicalPrices.slice(end, end + projectedDays);
+        const scaledFuture = scaleFactor === 0
+          ? futureSection.map(() => 0)
+          : futureSection.map(x => x / scaleFactor);
+
+        if (similarityPercent > bestScore) {
+          bestScore = similarityPercent;
+          best = {
+            patternLength: n,
+            historicalStartIndex: start,
+            historicalEndIndex: start + n - 1,
+            historicalSection: section,
+            scaleFactor,
+            scaledTarget,
+            similarityPercent,
+            futureSection,
+            scaledFuture,
+            target: [...target],
+          };
+        }
+      }
+
+      return best;
+    }
+
+    function selectTopMatchesNoDuplicateHighSimilarity(candidates, topK, overlapThreshold) {
+      const selected = [];
+      const protectedRanges = [];
+
+      for (const candidate of candidates) {
+        const start = candidate.historicalStartIndex;
+        const end = candidate.historicalEndIndex;
+        const sim = candidate.similarityPercent;
+
+        if (sim > overlapThreshold) {
+          const overlaps = protectedRanges.some(([s, e]) => rangesOverlap(start, end, s, e));
+          if (overlaps) continue;
+        }
+
+        selected.push(candidate);
+        if (sim > overlapThreshold) protectedRanges.push([start, end]);
+        if (selected.length >= topK) break;
+      }
+
+      return selected;
+    }
+
+    function findTopPatternMatches(closePrices, config) {
+      const { latestWindow, minPattern, maxPattern, topK, projectedDays, overlapThreshold } = config;
+
+      if (closePrices.length < latestWindow + minPattern) {
+        throw new Error(`Need at least ${latestWindow + minPattern} prices, got ${closePrices.length}.`);
+      }
+      if (maxPattern > latestWindow) throw new Error('Max pattern cannot be larger than latest window.');
+      if (minPattern > maxPattern) throw new Error('Min pattern cannot be larger than max pattern.');
+
+      const listA = closePrices.slice(-latestWindow);
+      const listB = closePrices.slice(0, -latestWindow);
+      const candidates = [];
+
+      for (let patternLength = minPattern; patternLength <= maxPattern; patternLength++) {
+        const target = listA.slice(-patternLength);
+        const match = findBestMatchForLength(target, listB, projectedDays);
+        if (match) candidates.push(match);
+      }
+
+      candidates.sort((a, b) => b.similarityPercent - a.similarityPercent);
+      const finalMatches = selectTopMatchesNoDuplicateHighSimilarity(candidates, topK, overlapThreshold);
+      return { listA, listB, finalMatches };
+    }
+
+    function buildMeanFutureLine(results, latestPrice, projectedDays) {
+      if (!results.length) return [];
+
+      const futureLines = results.map(result => {
+        let future = result.scaledFuture.slice(0, projectedDays);
+        if (future.length < projectedDays) {
+          if (future.length) {
+            future = future.concat(Array(projectedDays - future.length).fill(future[future.length - 1]));
+          } else {
+            future = Array(projectedDays).fill(latestPrice);
+          }
+        }
+        return future;
+      });
+
+      const mean = [];
+      for (let i = 0; i < projectedDays; i++) {
+        let sum = 0;
+        for (const line of futureLines) sum += line[i];
+        mean.push(sum / futureLines.length);
+      }
+      return mean;
+    }
+
+    function buildProjectedDateLabels(latestCsvDate, count) {
+      const labels = [];
+      for (let i = 1; i <= count; i++) {
+        labels.push(formatIsoDate(addDaysIso(latestCsvDate, i)));
+      }
+      return labels;
+    }
+
+    function renderChart(latestPrice, meanFutureLine, latestCsvDate) {
+      const ctx = document.getElementById('chart');
+      if (chartInstance) chartInstance.destroy();
+
+      const labels = buildProjectedDateLabels(latestCsvDate, meanFutureLine.length);
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Mean projected future',
+              data: meanFutureLine,
+              borderColor: '#7aa2ff',
+              backgroundColor: 'rgba(122, 162, 255, 0.15)',
+              borderWidth: 3,
+              pointRadius: 0,
+              tension: 0.2,
+            },
+            {
+              label: 'Current latest price',
+              data: Array(meanFutureLine.length).fill(latestPrice),
+              borderColor: '#7ee787',
+              borderDash: [6, 6],
+              borderWidth: 1.5,
+              pointRadius: 0,
+              tension: 0,
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { color: '#e8eefc' } },
+            tooltip: {
+              callbacks: {
+                title: (items) => items.length ? items[0].label : '',
+                label: (ctx) => `${ctx.dataset.label}: ${Number(ctx.parsed.y).toFixed(4)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: {
+                color: '#9db0dd',
+                maxRotation: 45,
+                minRotation: 45,
+                autoSkip: true,
+                maxTicksLimit: 10,
+              },
+              grid: { color: 'rgba(157, 176, 221, 0.12)' },
+              title: { display: true, text: 'Projected date', color: '#9db0dd' }
+            },
+            y: {
+              ticks: { color: '#9db0dd' },
+              grid: { color: 'rgba(157, 176, 221, 0.12)' },
+              title: { display: true, text: 'Projected close price', color: '#9db0dd' }
+            }
+          }
+        }
+      });
+    }
+
+    function renderMatchesTable(matches) {
+      const body = document.getElementById('resultsBody');
+      body.innerHTML = '';
+      matches.forEach((m, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td>${m.patternLength}</td>
+          <td>${m.similarityPercent.toFixed(2)}%</td>
+          <td>${m.historicalStartIndex} → ${m.historicalEndIndex}</td>
+          <td>${m.scaleFactor.toFixed(6)}</td>
+        `;
+        body.appendChild(tr);
+      });
+    }
+
+    function setMessage(text) {
+      document.getElementById('message').textContent = text;
+    }
+
+    function loadStats({ rowCount, latestPrice, matches, projectedDays, meanFutureLine, latestDate }) {
+      document.getElementById('pillPrices').textContent = `Rows: ${rowCount}`;
+      document.getElementById('pillLatest').textContent = `Latest: ${latestPrice.toFixed(4)} on ${formatIsoDate(latestDate)}`;
+      document.getElementById('pillMatches').textContent = `Matches kept: ${matches.length}`;
+      document.getElementById('pillProjection').textContent = `Projected days: ${projectedDays}`;
+
+      const startDate = addDaysIso(latestDate, 1);
+      const endDate = addDaysIso(latestDate, projectedDays);
+
+      document.getElementById('statStartDate').textContent = formatIsoDate(startDate);
+      document.getElementById('statEndDate').textContent = formatIsoDate(endDate);
+      document.getElementById('statDay1').textContent = meanFutureLine[0] ? meanFutureLine[0].toFixed(4) : '-';
+      document.getElementById('statDayLast').textContent = meanFutureLine.length ? meanFutureLine[meanFutureLine.length - 1].toFixed(4) : '-';
+      const pct = meanFutureLine.length ? ((meanFutureLine[meanFutureLine.length - 1] - latestPrice) / latestPrice) * 100 : 0;
+      document.getElementById('statChange').textContent = `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%`;
+      document.getElementById('statBest').textContent = matches.length ? `${matches[0].similarityPercent.toFixed(2)}%` : '-';
+    }
+
+    function getConfig() {
+      return {
+        latestWindow: Number(document.getElementById('latestWindow').value),
+        minPattern: Number(document.getElementById('minPattern').value),
+        maxPattern: Number(document.getElementById('maxPattern').value),
+        topK: Number(document.getElementById('topK').value),
+        projectedDays: Number(document.getElementById('projectedDays').value),
+        overlapThreshold: Number(document.getElementById('overlapThreshold').value),
+      };
+    }
+
+    function getWorkingDataset() {
+      return activeDataset || uploadedDataset;
+    }
+
+    function runAnalysis() {
+      try {
+        const dataset = getWorkingDataset();
+        if (!dataset) throw new Error('Please upload a CSV, load sample data, or load a saved dataset first.');
+
+        const config = getConfig();
+        const closePrices = getClosePrices(dataset);
+        const { finalMatches } = findTopPatternMatches(closePrices, config);
+        if (!finalMatches.length) throw new Error('No matches found with the current settings.');
+
+        const latestPrice = closePrices[closePrices.length - 1];
+        const meanFutureLine = buildMeanFutureLine(finalMatches, latestPrice, config.projectedDays);
+
+        renderChart(latestPrice, meanFutureLine, dataset.latestDate);
+        renderMatchesTable(finalMatches);
+        loadStats({
+          rowCount: dataset.rows.length,
+          latestPrice,
+          matches: finalMatches,
+          projectedDays: config.projectedDays,
+          meanFutureLine,
+          latestDate: dataset.latestDate,
+        });
+
+        setMessage(
+          `Analysis complete.\n` +
+          `Dataset: ${dataset.savedName || dataset.baseName || 'Unsaved dataset'}\n` +
+          `Latest CSV date: ${formatIsoDate(dataset.latestDate)}\n` +
+          `Top matches kept: ${finalMatches.length}\n` +
+          `Best similarity: ${finalMatches[0].similarityPercent.toFixed(2)}%`
+        );
+      } catch (err) {
+        setMessage(err.message || String(err));
+      }
+    }
+
+    async function handleFileUpload(file) {
+      const text = await file.text();
+      const preferredName = document.getElementById('datasetName').value;
+      uploadedDataset = parseDatasetFromCsvText(text, preferredName);
+      activeDataset = uploadedDataset;
+      setMessage(`Loaded uploaded dataset: ${uploadedDataset.savedName}`);
+    }
+
+    function saveUploadedDataset() {
+      try {
+        if (!uploadedDataset) throw new Error('Upload a CSV first before saving.');
+        const preferredName = document.getElementById('datasetName').value;
+        const renamed = {
+          ...uploadedDataset,
+          baseName: (preferredName || uploadedDataset.baseName || 'DATASET').trim().toUpperCase(),
+        };
+        renamed.savedName = `${renamed.baseName} ${renamed.latestDate}`;
+        renamed.id = `${renamed.savedName}__${Date.now()}`;
+        saveDataset(renamed);
+        activeDataset = renamed;
+        uploadedDataset = renamed;
+        setMessage(`Saved dataset as ${renamed.savedName}`);
+      } catch (err) {
+        setMessage(err.message || String(err));
+      }
+    }
+
+    document.getElementById('csvFile').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        await handleFileUpload(file);
+      } catch (err) {
+        uploadedDataset = null;
+        setMessage(err.message || String(err));
+      }
+    });
+
+    document.getElementById('runBtn').addEventListener('click', runAnalysis);
+    document.getElementById('saveBtn').addEventListener('click', saveUploadedDataset);
+    document.getElementById('deleteAllBtn').addEventListener('click', deleteAllDatasets);
+
+    document.getElementById('sampleBtn').addEventListener('click', () => {
+      const rows = [];
+      let v = 100;
+      const latestDate = parseDateToIso(new Date().toISOString().slice(0, 10));
+      const startDate = addDaysIso(latestDate, -499);
+      for (let i = 0; i < 500; i++) {
+        v += Math.sin(i / 7) * 1.2 + Math.cos(i / 13) * 0.8 + (Math.random() - 0.5) * 1.5;
+        rows.push({ date: addDaysIso(startDate, i), close: Number(v.toFixed(4)) });
+      }
+      const preferredName = document.getElementById('datasetName').value || 'SAMPLE';
+      uploadedDataset = {
+        id: `sample__${Date.now()}`,
+        baseName: preferredName.toUpperCase(),
+        savedName: `${preferredName.toUpperCase()} ${rows[rows.length - 1].date}`,
+        latestDate: rows[rows.length - 1].date,
+        createdAt: new Date().toISOString(),
+        rows,
+      };
+      activeDataset = uploadedDataset;
+      setMessage(`Loaded sample dataset: ${uploadedDataset.savedName}`);
+    });
+
+    renderLibrary();
+  </script>
 </body>
 </html>
