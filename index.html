@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pattern Match Projection</title>
+  <title>Structural Consensus Projection</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
@@ -32,7 +32,7 @@
     a { color: #9cc0ff; }
 
     .wrap {
-      max-width: 1320px;
+      max-width: 1420px;
       margin: 0 auto;
       padding: 24px;
     }
@@ -70,6 +70,7 @@
       grid-template-columns: 380px 1fr;
       gap: 20px;
       margin-top: 20px;
+      align-items: start;
     }
 
     .panel {
@@ -95,7 +96,7 @@
       color: var(--muted);
     }
 
-    input[type="number"], input[type="text"], input[type="file"], select {
+    input[type="text"], input[type="file"] {
       width: 100%;
       padding: 10px 12px;
       border-radius: 12px;
@@ -132,7 +133,7 @@
 
     .stats {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
       margin-top: 14px;
     }
@@ -142,6 +143,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 12px;
+      min-height: 74px;
     }
 
     .stat .k {
@@ -152,7 +154,8 @@
 
     .stat .v {
       font-weight: 800;
-      font-size: 1.1rem;
+      font-size: 1.02rem;
+      line-height: 1.25;
     }
 
     .message {
@@ -177,6 +180,7 @@
       text-align: left;
       padding: 10px 8px;
       border-bottom: 1px solid var(--border);
+      vertical-align: top;
     }
 
     .results-table th {
@@ -185,7 +189,15 @@
     }
 
     .chart-wrap {
-      height: 480px;
+      height: 520px;
+      margin-top: 8px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
     }
 
     .pill {
@@ -196,8 +208,6 @@
       border: 1px solid var(--border);
       color: var(--muted);
       font-size: 0.8rem;
-      margin-right: 8px;
-      margin-bottom: 8px;
     }
 
     .library-list {
@@ -244,15 +254,125 @@
       line-height: 1.4;
     }
 
-    @media (max-width: 980px) {
+    .auto-box {
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(32, 48, 86, 0.9), rgba(24, 34, 61, 0.85));
+      border-radius: 14px;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .signal-box {
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(32, 48, 86, 0.92), rgba(24, 34, 61, 0.88));
+      border-radius: 14px;
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    .slider-readout {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .slider-readout strong {
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .profit-positive { color: var(--good); }
+    .profit-negative { color: var(--danger); }
+
+    .auto-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .auto-copy {
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .section-title {
+      margin-top: 18px;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .anchor-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .anchor-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .anchor-card h3 {
+      margin: 0 0 8px;
+      font-size: 0.95rem;
+    }
+
+    .anchor-list {
+      display: grid;
+      gap: 6px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .anchor-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid rgba(42, 55, 94, 0.6);
+      padding-bottom: 6px;
+    }
+
+    .anchor-item:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .visual-hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 1180px) {
       .grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 860px) {
+      .stats,
+      .anchor-grid,
+      .row {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>Pattern Match Projection</h1>
-    <p>Upload a CSV, save it as a named dataset, and project the next mean days from the top historical pattern matches using the CSV’s latest date as the reference start date.</p>
+    <h1>Structural Consensus Projection</h1>
+    <p>
+      Upload a CSV with <strong>Date</strong> and <strong>Close/Last</strong> or <strong>Close</strong>. This version removes the manual tuning fields and runs an automatic multi-regime sweep instead, then builds a 365-day projection from the recurring structure that survives across many settings.
+    </p>
 
     <div class="top-links">
       <a class="top-link" href="https://www.nasdaq.com/market-activity/stocks/nvda/historical" target="_blank" rel="noopener noreferrer">Nasdaq NVDA historical data</a>
@@ -272,40 +392,51 @@
           </div>
 
           <div class="row">
-            <button id="saveBtn" class="subtle-btn">Save uploaded dataset</button>
-            <button id="sampleBtn" class="subtle-btn">Load sample data</button>
+            <button id="saveBtn" class="subtle-btn">Save data</button>
+            <button id="sampleBtn" class="subtle-btn">Load data</button>
           </div>
 
-          <div class="row">
-            <div class="field">
-              <label for="latestWindow">Latest window</label>
-              <input id="latestWindow" type="number" min="10" value="90" />
+          <div class="auto-box visual-hidden">
+            <div class="auto-title">Automatic ensemble mode</div>
+            <div class="auto-copy">
+              Internally sweeps multiple latest windows, pattern-length ranges, top-match depths, and overlap thresholds. It then keeps the regimes that repeatedly agree and suppresses one-off paths as noise.
             </div>
-            <div class="field">
-              <label for="topK">Top matches</label>
-              <input id="topK" type="number" min="1" max="50" value="10" />
+            <div class="pill-row">
+              <span class="pill">Projected days: 365</span>
+              <span class="pill">Latest windows: 45 / 60 / 90 / 120 / 180</span>
             </div>
-          </div>
-
-          <div class="row">
-            <div class="field">
-              <label for="minPattern">Min pattern length</label>
-              <input id="minPattern" type="number" min="2" value="7" />
+            <div class="pill-row">
+              <span class="pill">Pattern lengths: auto 5 to 140</span>
+              <span class="pill">Top depth sweep: 6 / 10 / 14</span>
+              <span class="pill">Overlap sweep: 82 / 88 / 94</span>
             </div>
-            <div class="field">
-              <label for="maxPattern">Max pattern length</label>
-              <input id="maxPattern" type="number" min="2" value="90" />
+            <div class="tiny-note">
+              Consensus is built from weighted medians and neighbor-aware extremum detection, not just a simple mean of each day.
             </div>
           </div>
 
-          <div class="row">
+          <div class="signal-box">
+            <div class="auto-title">Buy / sell simulation</div>
             <div class="field">
-              <label for="projectedDays">Projected days</label>
-              <input id="projectedDays" type="number" min="1" max="180" value="30" />
+              <label for="signalIntensity">Signal intensity</label>
+              <input id="signalIntensity" type="range" min="0" max="100" step="1" value="58" />
+              <div class="slider-readout">
+                <span>More signals</span>
+                <strong id="signalIntensityValue">58</strong>
+                <span>Stricter</span>
+              </div>
             </div>
             <div class="field">
-              <label for="overlapThreshold">No-overlap threshold %</label>
-              <input id="overlapThreshold" type="number" min="0" max="100" step="0.1" value="90" />
+              <label for="sharesPerTrade">Shares per trade</label>
+              <input id="sharesPerTrade" type="range" min="1" max="500" step="1" value="10" />
+              <div class="slider-readout">
+                <span>1</span>
+                <strong id="sharesPerTradeValue">10</strong>
+                <span>500</span>
+              </div>
+            </div>
+            <div class="tiny-note">
+              Green dots mark projected buy points and red dots mark projected sell points on the structural consensus curve. The profit counter is a long-only simulation on the projected path, not real future performance.
             </div>
           </div>
 
@@ -314,45 +445,59 @@
             <button id="deleteAllBtn" class="danger-btn">Delete saved datasets</button>
           </div>
 
-          <div id="message" class="message">Upload a CSV with Date and Close/Last columns, then click Save uploaded dataset or Run analysis.</div>
+          <div id="message" class="message">Upload a CSV with Date and Close/Last columns, then click Run analysis.</div>
 
           <div>
             <div class="tiny-note">Saved library</div>
             <div id="libraryList" class="library-list"></div>
-            <div class="tiny-note">Browser cookies are too small for full CSV tables, so this saves datasets in local storage instead. That keeps your named files available in the browser reliably.</div>
+            <div class="tiny-note">Datasets are saved in local storage so the named files stay available in this browser.</div>
           </div>
         </div>
       </div>
 
       <div class="panel">
-        <div>
+        <div class="pill-row visual-hidden">
           <span class="pill" id="pillPrices">Rows: 0</span>
           <span class="pill" id="pillLatest">Latest: -</span>
-          <span class="pill" id="pillMatches">Matches kept: 0</span>
-          <span class="pill" id="pillProjection">Projected days: 0</span>
+          <span class="pill" id="pillMembers">Ensemble members: 0</span>
+          <span class="pill" id="pillConfigs">Configs kept: 0</span>
+          <span class="pill" id="pillProjection">Projected days: 365</span>
         </div>
 
         <div class="stats">
           <div class="stat"><div class="k">Projection start date</div><div class="v" id="statStartDate">-</div></div>
           <div class="stat"><div class="k">Projection end date</div><div class="v" id="statEndDate">-</div></div>
-          <div class="stat"><div class="k">Projected first date price</div><div class="v" id="statDay1">-</div></div>
           <div class="stat"><div class="k">Projected last date price</div><div class="v" id="statDayLast">-</div></div>
           <div class="stat"><div class="k">Projected change</div><div class="v" id="statChange">-</div></div>
-          <div class="stat"><div class="k">Best similarity</div><div class="v" id="statBest">-</div></div>
+          <div class="stat"><div class="k">Projected strategy P/L</div><div class="v" id="statProfit">-</div></div>
+          <div class="stat"><div class="k">Signal summary</div><div class="v" id="statTradeSummary">-</div></div>
         </div>
 
         <div class="chart-wrap">
           <canvas id="chart"></canvas>
         </div>
 
-        <table class="results-table">
+        <div class="anchor-grid visual-hidden">
+          <div class="anchor-card">
+            <h3>Consensus lows</h3>
+            <div id="lowAnchorList" class="anchor-list"></div>
+          </div>
+          <div class="anchor-card">
+            <h3>Consensus highs</h3>
+            <div id="highAnchorList" class="anchor-list"></div>
+          </div>
+        </div>
+
+        <div class="section-title visual-hidden">Top structural matches</div>
+        <table class="results-table visual-hidden">
           <thead>
             <tr>
               <th>#</th>
-              <th>Length</th>
-              <th>Similarity</th>
+              <th>Window</th>
+              <th>Pattern</th>
+              <th>Score</th>
+              <th>Support</th>
               <th>Historical range</th>
-              <th>Scale factor</th>
             </tr>
           </thead>
           <tbody id="resultsBody"></tbody>
@@ -362,10 +507,24 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'pattern-match-datasets-v1';
+    const STORAGE_KEY = 'pattern-match-datasets-v2';
+    const PROJECTED_DAYS = 365;
+    const MIN_FUTURE_DAYS = 45;
+    const MAX_CONFIGS_TO_KEEP = 60;
+    const MAX_CANDIDATES_PER_LENGTH = 6;
+
+    const AUTO_SWEEP = {
+      latestWindows: [45, 60, 90, 120, 180],
+      minPatternLengths: [5, 7, 10, 14],
+      maxPatternCaps: [30, 60, 90, 140],
+      topKs: [6, 10, 14],
+      overlapThresholds: [82, 88, 94],
+    };
+
     let uploadedDataset = null;
     let activeDataset = null;
     let chartInstance = null;
+    let lastAnalysisResult = null;
 
     function parseCsvLine(line) {
       const out = [];
@@ -432,6 +591,163 @@
       const month = String(dt.getMonth() + 1).padStart(2, '0');
       const day = String(dt.getDate()).padStart(2, '0');
       return `${year}-${month}-${day}`;
+    }
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function clamp01(value) {
+      return clamp(value, 0, 1);
+    }
+
+    function mean(arr) {
+      if (!arr.length) return 0;
+      let sum = 0;
+      for (const v of arr) sum += v;
+      return sum / arr.length;
+    }
+
+    function std(arr) {
+      if (arr.length < 2) return 0;
+      const m = mean(arr);
+      let sumSq = 0;
+      for (const v of arr) {
+        const d = v - m;
+        sumSq += d * d;
+      }
+      return Math.sqrt(sumSq / arr.length);
+    }
+
+    function correlation(a, b) {
+      const n = Math.min(a.length, b.length);
+      if (n < 2) return 0;
+      const aSlice = a.slice(0, n);
+      const bSlice = b.slice(0, n);
+      const meanA = mean(aSlice);
+      const meanB = mean(bSlice);
+      let num = 0;
+      let denA = 0;
+      let denB = 0;
+      for (let i = 0; i < n; i++) {
+        const da = aSlice[i] - meanA;
+        const db = bSlice[i] - meanB;
+        num += da * db;
+        denA += da * da;
+        denB += db * db;
+      }
+      if (!denA || !denB) return 0;
+      return num / Math.sqrt(denA * denB);
+    }
+
+    function firstDiff(arr) {
+      const out = [];
+      for (let i = 1; i < arr.length; i++) out.push(arr[i] - arr[i - 1]);
+      return out;
+    }
+
+    function secondDiff(arr) {
+      return firstDiff(firstDiff(arr));
+    }
+
+    function normalizeToFirst(arr) {
+      if (!arr.length) return [];
+      const first = arr[0] || 1;
+      if (first === 0) return arr.map(() => 0);
+      return arr.map(v => v / first);
+    }
+
+    function zNormalize(arr) {
+      if (!arr.length) return [];
+      const m = mean(arr);
+      const s = std(arr);
+      if (!s) return arr.map(() => 0);
+      return arr.map(v => (v - m) / s);
+    }
+
+    function safeLogReturn(a, b) {
+      if (!(a > 0) || !(b > 0)) return 0;
+      return Math.log(b / a);
+    }
+
+    function logReturns(arr) {
+      const out = [];
+      for (let i = 1; i < arr.length; i++) out.push(safeLogReturn(arr[i - 1], arr[i]));
+      return out;
+    }
+
+    function meanAbsError(a, b) {
+      const n = Math.min(a.length, b.length);
+      if (!n) return 0;
+      let sum = 0;
+      for (let i = 0; i < n; i++) sum += Math.abs(a[i] - b[i]);
+      return sum / n;
+    }
+
+    function classifyTurningPoint(series, i) {
+      if (i <= 0 || i >= series.length - 1) return 0;
+      const left = series[i] - series[i - 1];
+      const right = series[i + 1] - series[i];
+      const eps = 1e-9;
+      if (left < -eps && right > eps) return -1;
+      if (left > eps && right < -eps) return 1;
+      return 0;
+    }
+
+    function turningPointAgreement(a, b) {
+      const n = Math.min(a.length, b.length);
+      if (n < 3) return 0.5;
+      let score = 0;
+      let weight = 0;
+      for (let i = 1; i < n - 1; i++) {
+        const ta = classifyTurningPoint(a, i);
+        const tb = classifyTurningPoint(b, i);
+        if (ta !== 0 || tb !== 0) {
+          weight += 1;
+          score += ta === tb ? 1 : 0;
+        } else {
+          weight += 0.5;
+          score += 0.25;
+        }
+      }
+      return weight ? score / weight : 0.5;
+    }
+
+    function percentileRank(value, arr) {
+      if (!arr.length) return 0.5;
+      let below = 0;
+      let equal = 0;
+      for (const v of arr) {
+        if (v < value) below++;
+        else if (v === value) equal++;
+      }
+      return (below + equal * 0.5) / arr.length;
+    }
+
+    function weightedQuantile(samples, q) {
+      if (!samples.length) return null;
+      const sorted = [...samples].sort((a, b) => a.value - b.value);
+      let totalWeight = 0;
+      for (const sample of sorted) totalWeight += sample.weight;
+      if (totalWeight <= 0) return sorted[Math.floor(sorted.length / 2)].value;
+      const target = totalWeight * q;
+      let running = 0;
+      for (const sample of sorted) {
+        running += sample.weight;
+        if (running >= target) return sample.value;
+      }
+      return sorted[sorted.length - 1].value;
+    }
+
+    function weightedAverage(samples) {
+      if (!samples.length) return 0;
+      let num = 0;
+      let den = 0;
+      for (const sample of samples) {
+        num += sample.value * sample.weight;
+        den += sample.weight;
+      }
+      return den ? num / den : 0;
     }
 
     function parseDatasetFromCsvText(text, preferredName) {
@@ -557,143 +873,404 @@
       });
     }
 
-    function similarityWithScaling(target, section) {
-      let denom = 0;
-      let numer = 0;
-      for (let i = 0; i < target.length; i++) {
-        denom += target[i] * target[i];
-        numer += target[i] * section[i];
+    function buildPatternLengthGrid(maxLen) {
+      const set = new Set();
+      const capped = Math.min(maxLen, 140);
+      for (let i = 5; i <= Math.min(15, capped); i++) set.add(i);
+      for (let i = 18; i <= Math.min(40, capped); i += 2) set.add(i);
+      for (let i = 45; i <= Math.min(80, capped); i += 5) set.add(i);
+      for (let i = 90; i <= capped; i += 10) set.add(i);
+      return [...set].sort((a, b) => a - b);
+    }
+
+    function getStartStride(historyLength, patternLength) {
+      if (historyLength > 2000) return Math.max(4, Math.floor(patternLength / 5));
+      if (historyLength > 1200) return Math.max(3, Math.floor(patternLength / 6));
+      if (historyLength > 800) return Math.max(2, Math.floor(patternLength / 7));
+      if (historyLength > 500) return Math.max(1, Math.floor(patternLength / 9));
+      return 1;
+    }
+
+    function maybeInsertTop(bucket, candidate, limit) {
+      bucket.push(candidate);
+      bucket.sort((a, b) => b.score - a.score);
+      if (bucket.length > limit) bucket.length = limit;
+    }
+
+    function scorePatternMatch(target, section) {
+      const nt = normalizeToFirst(target);
+      const ns = normalizeToFirst(section);
+      const rt = logReturns(target);
+      const rs = logReturns(section);
+      const dt = firstDiff(nt);
+      const ds = firstDiff(ns);
+      const ct = secondDiff(nt);
+      const cs = secondDiff(ns);
+
+      const maeScore = clamp01(1 - meanAbsError(nt, ns) / 0.18);
+      const diffScore = clamp01(1 - meanAbsError(zNormalize(dt), zNormalize(ds)) / 1.8);
+      const returnCorrScore = clamp01((correlation(rt, rs) + 1) / 2);
+      const slopeCorrScore = clamp01((correlation(dt, ds) + 1) / 2);
+      const curveCorrScore = clamp01((correlation(ct, cs) + 1) / 2);
+      const turnScore = turningPointAgreement(nt, ns);
+
+      const rangeT = Math.max(...nt) - Math.min(...nt);
+      const rangeS = Math.max(...ns) - Math.min(...ns);
+      const rangeScore = clamp01(1 - Math.abs(Math.log((rangeT + 1e-9) / (rangeS + 1e-9))) / Math.log(2.5));
+
+      const volT = std(rt);
+      const volS = std(rs);
+      const volScore = clamp01(1 - Math.abs(Math.log((volT + 1e-9) / (volS + 1e-9))) / Math.log(2.5));
+
+      const endT = nt[nt.length - 1] - 1;
+      const endS = ns[ns.length - 1] - 1;
+      const endScore = clamp01(1 - Math.abs(endT - endS) / Math.max(0.05, Math.abs(endT) + Math.abs(endS) + 0.02));
+
+      const score = 100 * (
+        0.22 * maeScore +
+        0.14 * diffScore +
+        0.14 * returnCorrScore +
+        0.12 * slopeCorrScore +
+        0.10 * curveCorrScore +
+        0.10 * turnScore +
+        0.08 * volScore +
+        0.05 * rangeScore +
+        0.05 * endScore
+      );
+
+      return {
+        score,
+        components: {
+          maeScore,
+          diffScore,
+          returnCorrScore,
+          slopeCorrScore,
+          curveCorrScore,
+          turnScore,
+          volScore,
+          rangeScore,
+          endScore,
+        },
+        volRatio: volS ? volT / volS : 1,
+      };
+    }
+
+    function projectFuturePath(target, section, futureRaw) {
+      const latestPrice = target[target.length - 1];
+      const sectionEnd = section[section.length - 1];
+      const targetVol = std(logReturns(target));
+      const sectionVol = std(logReturns(section));
+      const volScale = clamp(Math.pow((targetVol + 1e-9) / (sectionVol + 1e-9), 0.5), 0.75, 1.35);
+
+      const projected = [];
+      let prevHist = sectionEnd;
+      let current = latestPrice;
+      for (let i = 0; i < futureRaw.length; i++) {
+        const rawRet = safeLogReturn(prevHist, futureRaw[i]);
+        const scaledRet = rawRet * volScale;
+        current = current * Math.exp(scaledRet);
+        const ratioProjection = latestPrice * (futureRaw[i] / sectionEnd);
+        const blended = current * 0.65 + ratioProjection * 0.35;
+        projected.push(blended);
+        prevHist = futureRaw[i];
       }
-
-      const scaleFactor = denom === 0 ? 0 : numer / denom;
-      const scaledTarget = target.map(v => v * scaleFactor);
-
-      let errorSum = 0;
-      let magnitudeSum = 0;
-      for (let i = 0; i < scaledTarget.length; i++) {
-        errorSum += Math.abs(scaledTarget[i] - section[i]);
-        magnitudeSum += Math.abs(section[i]);
-      }
-
-      let similarityPercent;
-      if (magnitudeSum === 0) {
-        similarityPercent = errorSum === 0 ? 100 : 0;
-      } else {
-        const normalizedError = errorSum / magnitudeSum;
-        similarityPercent = Math.max(0, (1 - normalizedError) * 100);
-      }
-
-      return { scaleFactor, scaledTarget, similarityPercent };
+      return projected;
     }
 
     function rangesOverlap(start1, end1, start2, end2) {
       return !(end1 < start2 || end2 < start1);
     }
 
-    function findBestMatchForLength(target, historicalPrices, projectedDays) {
-      const n = target.length;
-      if (historicalPrices.length < n) return null;
-
-      let best = null;
-      let bestScore = -1;
-
-      for (let start = 0; start <= historicalPrices.length - n; start++) {
-        const section = historicalPrices.slice(start, start + n);
-        const { scaleFactor, scaledTarget, similarityPercent } = similarityWithScaling(target, section);
-        const end = start + n;
-        const futureSection = historicalPrices.slice(end, end + projectedDays);
-        const scaledFuture = scaleFactor === 0
-          ? futureSection.map(() => 0)
-          : futureSection.map(x => x / scaleFactor);
-
-        if (similarityPercent > bestScore) {
-          bestScore = similarityPercent;
-          best = {
-            patternLength: n,
-            historicalStartIndex: start,
-            historicalEndIndex: start + n - 1,
-            historicalSection: section,
-            scaleFactor,
-            scaledTarget,
-            similarityPercent,
-            futureSection,
-            scaledFuture,
-            target: [...target],
-          };
-        }
-      }
-
-      return best;
-    }
-
-    function selectTopMatchesNoDuplicateHighSimilarity(candidates, topK, overlapThreshold) {
+    function selectTopMatchesNoOverlap(candidates, topK, overlapThreshold) {
       const selected = [];
       const protectedRanges = [];
-
       for (const candidate of candidates) {
         const start = candidate.historicalStartIndex;
         const end = candidate.historicalEndIndex;
-        const sim = candidate.similarityPercent;
-
-        if (sim > overlapThreshold) {
-          const overlaps = protectedRanges.some(([s, e]) => rangesOverlap(start, end, s, e));
-          if (overlaps) continue;
+        const shouldProtect = candidate.score >= overlapThreshold;
+        if (shouldProtect) {
+          const blocked = protectedRanges.some(([s, e]) => rangesOverlap(start, end, s, e));
+          if (blocked) continue;
         }
-
         selected.push(candidate);
-        if (sim > overlapThreshold) protectedRanges.push([start, end]);
+        if (shouldProtect) protectedRanges.push([start, end]);
         if (selected.length >= topK) break;
       }
-
       return selected;
     }
 
-    function findTopPatternMatches(closePrices, config) {
-      const { latestWindow, minPattern, maxPattern, topK, projectedDays, overlapThreshold } = config;
+    function buildCandidatePool(closePrices) {
+      const pool = [];
+      for (const latestWindow of AUTO_SWEEP.latestWindows) {
+        if (closePrices.length < latestWindow + 80) continue;
+        const history = closePrices.slice(0, -latestWindow);
+        const targetContext = closePrices.slice(-latestWindow);
+        const patternLengths = buildPatternLengthGrid(Math.min(latestWindow, 140));
 
-      if (closePrices.length < latestWindow + minPattern) {
-        throw new Error(`Need at least ${latestWindow + minPattern} prices, got ${closePrices.length}.`);
+        for (const patternLength of patternLengths) {
+          if (history.length < patternLength + MIN_FUTURE_DAYS) continue;
+          const target = targetContext.slice(-patternLength);
+          const bucket = [];
+          const maxStart = history.length - patternLength - MIN_FUTURE_DAYS;
+          const stride = getStartStride(history.length, patternLength);
+          for (let start = 0; start <= maxStart; start += stride) {
+            const section = history.slice(start, start + patternLength);
+            const futureRaw = history.slice(start + patternLength, start + patternLength + PROJECTED_DAYS);
+            if (futureRaw.length < MIN_FUTURE_DAYS) continue;
+
+            const scored = scorePatternMatch(target, section);
+            const projectedPath = projectFuturePath(target, section, futureRaw);
+            const candidate = {
+              id: `${latestWindow}_${patternLength}_${start}`,
+              latestWindow,
+              patternLength,
+              historicalStartIndex: start,
+              historicalEndIndex: start + patternLength - 1,
+              score: scored.score,
+              components: scored.components,
+              volRatio: scored.volRatio,
+              projectedPath,
+            };
+            maybeInsertTop(bucket, candidate, MAX_CANDIDATES_PER_LENGTH);
+          }
+          pool.push(...bucket);
+        }
       }
-      if (maxPattern > latestWindow) throw new Error('Max pattern cannot be larger than latest window.');
-      if (minPattern > maxPattern) throw new Error('Min pattern cannot be larger than max pattern.');
-
-      const listA = closePrices.slice(-latestWindow);
-      const listB = closePrices.slice(0, -latestWindow);
-      const candidates = [];
-
-      for (let patternLength = minPattern; patternLength <= maxPattern; patternLength++) {
-        const target = listA.slice(-patternLength);
-        const match = findBestMatchForLength(target, listB, projectedDays);
-        if (match) candidates.push(match);
-      }
-
-      candidates.sort((a, b) => b.similarityPercent - a.similarityPercent);
-      const finalMatches = selectTopMatchesNoDuplicateHighSimilarity(candidates, topK, overlapThreshold);
-      return { listA, listB, finalMatches };
+      pool.sort((a, b) => b.score - a.score);
+      return pool;
     }
 
-    function buildMeanFutureLine(results, latestPrice, projectedDays) {
-      if (!results.length) return [];
+    function buildConfigSweep(candidatePool) {
+      const byWindow = new Map();
+      for (const candidate of candidatePool) {
+        if (!byWindow.has(candidate.latestWindow)) byWindow.set(candidate.latestWindow, []);
+        byWindow.get(candidate.latestWindow).push(candidate);
+      }
+      for (const list of byWindow.values()) list.sort((a, b) => b.score - a.score);
 
-      const futureLines = results.map(result => {
-        let future = result.scaledFuture.slice(0, projectedDays);
-        if (future.length < projectedDays) {
-          if (future.length) {
-            future = future.concat(Array(projectedDays - future.length).fill(future[future.length - 1]));
-          } else {
-            future = Array(projectedDays).fill(latestPrice);
+      const configs = [];
+      for (const latestWindow of AUTO_SWEEP.latestWindows) {
+        const windowPool = byWindow.get(latestWindow) || [];
+        if (!windowPool.length) continue;
+
+        for (const minPattern of AUTO_SWEEP.minPatternLengths) {
+          for (const maxPattern of AUTO_SWEEP.maxPatternCaps) {
+            if (maxPattern < minPattern || maxPattern > latestWindow) continue;
+            const eligible = windowPool.filter(c => c.patternLength >= minPattern && c.patternLength <= maxPattern);
+            if (eligible.length < 6) continue;
+
+            for (const topK of AUTO_SWEEP.topKs) {
+              for (const overlapThreshold of AUTO_SWEEP.overlapThresholds) {
+                const selected = selectTopMatchesNoOverlap(eligible, topK, overlapThreshold);
+                const minNeeded = Math.max(4, Math.floor(topK * 0.66));
+                if (selected.length < minNeeded) continue;
+
+                const scoreMean = mean(selected.map(c => c.score));
+                const distinctLengths = new Set(selected.map(c => c.patternLength)).size;
+                const diversityBonus = 1 + (distinctLengths / Math.max(1, selected.length)) * 0.25;
+                const coverageBonus = selected.length / topK;
+                const configScore = scoreMean * diversityBonus * coverageBonus;
+
+                configs.push({
+                  key: `${latestWindow}_${minPattern}_${maxPattern}_${topK}_${overlapThreshold}`,
+                  latestWindow,
+                  minPattern,
+                  maxPattern,
+                  topK,
+                  overlapThreshold,
+                  selected,
+                  configScore,
+                });
+              }
+            }
           }
         }
-        return future;
+      }
+
+      configs.sort((a, b) => b.configScore - a.configScore);
+      return configs.slice(0, MAX_CONFIGS_TO_KEEP);
+    }
+
+    function aggregateSupportedCandidates(configs) {
+      const supportMap = new Map();
+      const bestConfigScore = configs.length ? configs[0].configScore : 1;
+
+      configs.forEach((config, configIndex) => {
+        const configWeight = Math.pow(config.configScore / bestConfigScore, 2) * (1 - (configIndex / Math.max(1, configs.length)) * 0.15);
+        config.selected.forEach((candidate, position) => {
+          const positionWeight = 1 - (position / Math.max(1, config.selected.length)) * 0.25;
+          const existing = supportMap.get(candidate.id) || {
+            ...candidate,
+            configSupport: 0,
+            selectionCount: 0,
+            bestConfigScore: 0,
+          };
+          existing.configSupport += configWeight * positionWeight;
+          existing.selectionCount += 1;
+          existing.bestConfigScore = Math.max(existing.bestConfigScore, config.configScore);
+          supportMap.set(candidate.id, existing);
+        });
       });
 
-      const mean = [];
-      for (let i = 0; i < projectedDays; i++) {
-        let sum = 0;
-        for (const line of futureLines) sum += line[i];
-        mean.push(sum / futureLines.length);
+      const candidates = Array.from(supportMap.values());
+      const maxSupport = Math.max(1, ...candidates.map(c => c.configSupport));
+      candidates.forEach(candidate => {
+        const supportBoost = candidate.configSupport / maxSupport;
+        candidate.finalWeight = Math.pow(candidate.score / 100, 2.2) * (1 + supportBoost * 2.2) * (1 + Math.log1p(candidate.selectionCount) * 0.35);
+      });
+      candidates.sort((a, b) => b.finalWeight - a.finalWeight);
+      return candidates;
+    }
+
+    function computeAnchors(paths, consensus, lowerBand, upperBand, latestPrice) {
+      const anchors = [];
+      for (let day = 0; day < PROJECTED_DAYS; day++) {
+        const localStats = [];
+        for (const path of paths) {
+          if (day >= path.projectedPath.length) continue;
+          const prev = day === 0 ? latestPrice : path.projectedPath[Math.max(0, day - 1)];
+          const current = path.projectedPath[day];
+          const next = day < path.projectedPath.length - 1 ? path.projectedPath[day + 1] : current;
+          const windowStart = Math.max(0, day - 10);
+          const windowEnd = Math.min(path.projectedPath.length - 1, day + 10);
+          const localWindow = path.projectedPath.slice(windowStart, windowEnd + 1);
+          const globalWindow = path.projectedPath;
+          localStats.push({
+            weight: path.finalWeight,
+            isMin: current <= prev && current <= next ? 1 : 0,
+            isMax: current >= prev && current >= next ? 1 : 0,
+            localRank: percentileRank(current, localWindow),
+            globalRank: percentileRank(current, globalWindow),
+          });
+        }
+
+        if (!localStats.length) continue;
+        const totalWeight = localStats.reduce((sum, x) => sum + x.weight, 0) || 1;
+        const minConsistency = localStats.reduce((sum, x) => sum + x.weight * x.isMin, 0) / totalWeight;
+        const maxConsistency = localStats.reduce((sum, x) => sum + x.weight * x.isMax, 0) / totalWeight;
+        const avgLocalRank = localStats.reduce((sum, x) => sum + x.weight * x.localRank, 0) / totalWeight;
+        const avgGlobalRank = localStats.reduce((sum, x) => sum + x.weight * x.globalRank, 0) / totalWeight;
+
+        const lowStrength = clamp01((minConsistency - 0.45) / 0.35) * clamp01((0.35 - avgLocalRank) / 0.25) * (0.55 + 0.45 * (1 - avgGlobalRank));
+        const highStrength = clamp01((maxConsistency - 0.45) / 0.35) * clamp01((avgLocalRank - 0.65) / 0.25) * (0.55 + 0.45 * avgGlobalRank);
+
+        if (lowStrength > 0.18) {
+          anchors.push({
+            type: 'low',
+            day,
+            strength: lowStrength,
+            magnitude: (consensus[day] - lowerBand[day]) * lowStrength,
+          });
+        }
+        if (highStrength > 0.18) {
+          anchors.push({
+            type: 'high',
+            day,
+            strength: highStrength,
+            magnitude: (upperBand[day] - consensus[day]) * highStrength,
+          });
+        }
       }
-      return mean;
+      return anchors.sort((a, b) => b.strength - a.strength);
+    }
+
+    function applyAnchors(consensus, lowerBand, upperBand, anchors) {
+      const out = [...consensus];
+      const strongestByDay = new Map();
+      anchors.forEach(anchor => {
+        const existing = strongestByDay.get(anchor.day);
+        if (!existing || anchor.strength > existing.strength) strongestByDay.set(anchor.day, anchor);
+      });
+
+      for (const anchor of strongestByDay.values()) {
+        const i = anchor.day;
+        const sign = anchor.type === 'low' ? -1 : 1;
+        const bump = sign * anchor.magnitude * 1.15;
+        out[i] += bump;
+
+        const neighborLift1 = bump * -0.18;
+        const neighborLift2 = bump * -0.08;
+        if (i - 1 >= 0) out[i - 1] += neighborLift1;
+        if (i + 1 < out.length) out[i + 1] += neighborLift1;
+        if (i - 2 >= 0) out[i - 2] += neighborLift2;
+        if (i + 2 < out.length) out[i + 2] += neighborLift2;
+
+        if (anchor.type === 'low') {
+          const room = consensus[i] - lowerBand[i];
+          out[i] = Math.max(lowerBand[i] - room * 0.3, out[i]);
+        } else {
+          const room = upperBand[i] - consensus[i];
+          out[i] = Math.min(upperBand[i] + room * 0.3, out[i]);
+        }
+      }
+
+      return out;
+    }
+
+    function smoothPath(values, anchors) {
+      const anchorDays = new Set(
+        anchors
+          .filter(anchor => anchor.strength >= 0.24)
+          .map(anchor => anchor.day)
+      );
+
+      let out = [...values];
+      for (let pass = 0; pass < 2; pass++) {
+        const next = [...out];
+        for (let i = 1; i < out.length - 1; i++) {
+          if (anchorDays.has(i)) continue;
+          next[i] = out[i] * 0.68 + out[i - 1] * 0.16 + out[i + 1] * 0.16;
+        }
+        out = next;
+      }
+      return out;
+    }
+
+    function buildConsensusProjection(candidates, latestPrice) {
+      const kept = candidates.slice(0, 90);
+      const totalWeight = kept.reduce((sum, c) => sum + c.finalWeight, 0) || 1;
+      const lowerBand = [];
+      const medianBand = [];
+      const upperBand = [];
+      const supportCurve = [];
+
+      for (let day = 0; day < PROJECTED_DAYS; day++) {
+        const samples = [];
+        let dayWeight = 0;
+        for (const candidate of kept) {
+          if (day < candidate.projectedPath.length) {
+            samples.push({ value: candidate.projectedPath[day], weight: candidate.finalWeight });
+            dayWeight += candidate.finalWeight;
+          }
+        }
+
+        if (!samples.length) {
+          const fallback = day > 0 ? medianBand[day - 1] : latestPrice;
+          lowerBand.push(fallback);
+          medianBand.push(fallback);
+          upperBand.push(fallback);
+          supportCurve.push(0);
+          continue;
+        }
+
+        lowerBand.push(weightedQuantile(samples, 0.18));
+        medianBand.push(weightedQuantile(samples, 0.50));
+        upperBand.push(weightedQuantile(samples, 0.82));
+        supportCurve.push(dayWeight / totalWeight);
+      }
+
+      const anchors = computeAnchors(kept, medianBand, lowerBand, upperBand, latestPrice);
+      const anchored = applyAnchors(medianBand, lowerBand, upperBand, anchors);
+      const smoothed = smoothPath(anchored, anchors);
+
+      return {
+        members: kept,
+        lowerBand,
+        medianBand: smoothed,
+        upperBand,
+        supportCurve,
+        anchors,
+      };
     }
 
     function buildProjectedDateLabels(latestCsvDate, count) {
@@ -704,28 +1281,296 @@
       return labels;
     }
 
-    function renderChart(latestPrice, meanFutureLine, latestCsvDate) {
+    function getSignalSettings() {
+      return {
+        intensity: Number(document.getElementById('signalIntensity').value),
+        sharesPerTrade: Number(document.getElementById('sharesPerTrade').value),
+      };
+    }
+
+    function updateSignalSliderReadouts() {
+      document.getElementById('signalIntensityValue').textContent = document.getElementById('signalIntensity').value;
+      document.getElementById('sharesPerTradeValue').textContent = document.getElementById('sharesPerTrade').value;
+    }
+
+    function buildTradeSignals(consensus, lowerBand, upperBand, supportCurve, anchors, intensity) {
+      const anchorMap = new Map();
+      for (const anchor of anchors) {
+        const existing = anchorMap.get(anchor.day);
+        if (!existing || anchor.strength > existing.strength) anchorMap.set(anchor.day, anchor);
+      }
+
+      const normalizedIntensity = clamp01(intensity / 100);
+      const minGap = Math.round(4 + normalizedIntensity * 10);
+      const threshold = 0.20 + normalizedIntensity * 0.38;
+      const maxSignalsPerSide = Math.max(4, Math.round(16 - normalizedIntensity * 8));
+
+      const buys = [];
+      const sells = [];
+      const buyTaken = [];
+      const sellTaken = [];
+
+      for (let i = 2; i < consensus.length - 2; i++) {
+        const prev2 = consensus[i - 2];
+        const prev1 = consensus[i - 1];
+        const curr = consensus[i];
+        const next1 = consensus[i + 1];
+        const next2 = consensus[i + 2];
+        const bandWidth = Math.max(upperBand[i] - lowerBand[i], Math.abs(curr) * 0.02, 1e-9);
+        const bandPos = clamp01((curr - lowerBand[i]) / bandWidth);
+        const leftAvg = (prev2 + prev1) / 2;
+        const rightAvg = (next1 + next2) / 2;
+        const localMean = (leftAvg + rightAvg) / 2;
+        const localProminence = Math.abs(localMean - curr) / bandWidth;
+        const windowStart = Math.max(0, i - 10);
+        const windowEnd = Math.min(consensus.length, i + 11);
+        const localWindow = consensus.slice(windowStart, windowEnd);
+        const localRank = percentileRank(curr, localWindow);
+        const support = supportCurve[i] || 0;
+        const anchor = anchorMap.get(i);
+        const anchorStrength = anchor ? anchor.strength : 0;
+
+        const isLow = curr <= prev1 && curr <= next1 && curr <= prev2 && curr <= next2;
+        const isHigh = curr >= prev1 && curr >= next1 && curr >= prev2 && curr >= next2;
+
+        if (isLow) {
+          const score = clamp01(
+            0.36 * clamp01((0.42 - bandPos) / 0.42) +
+            0.22 * clamp01((0.34 - localRank) / 0.34) +
+            0.22 * clamp01(localProminence / 0.75) +
+            0.10 * clamp01(support / 0.9) +
+            0.10 * clamp01(anchorStrength / 0.75)
+          );
+          if (score >= threshold) buys.push({ day: i, price: curr, score, type: 'buy' });
+        }
+
+        if (isHigh) {
+          const score = clamp01(
+            0.36 * clamp01((bandPos - 0.58) / 0.42) +
+            0.22 * clamp01((localRank - 0.66) / 0.34) +
+            0.22 * clamp01(localProminence / 0.75) +
+            0.10 * clamp01(support / 0.9) +
+            0.10 * clamp01(anchorStrength / 0.75)
+          );
+          if (score >= threshold) sells.push({ day: i, price: curr, score, type: 'sell' });
+        }
+      }
+
+      function spacedSelect(candidates, selected, limit) {
+        candidates.sort((a, b) => b.score - a.score);
+        const chosen = [];
+        for (const candidate of candidates) {
+          const tooClose = selected.some(day => Math.abs(day - candidate.day) < minGap) || chosen.some(item => Math.abs(item.day - candidate.day) < minGap);
+          if (tooClose) continue;
+          chosen.push(candidate);
+          if (chosen.length >= limit) break;
+        }
+        chosen.sort((a, b) => a.day - b.day);
+        return chosen;
+      }
+
+      const buySignals = spacedSelect(buys, buyTaken, maxSignalsPerSide);
+      buySignals.forEach(signal => buyTaken.push(signal.day));
+      const sellSignals = spacedSelect(sells, sellTaken, maxSignalsPerSide);
+      sellSignals.forEach(signal => sellTaken.push(signal.day));
+
+      return { buySignals, sellSignals };
+    }
+
+    function simulateTradePlan(consensus, latestPrice, latestDate, signals, sharesPerTrade) {
+      const events = [
+        ...signals.buySignals.map(signal => ({ ...signal, shares: sharesPerTrade })),
+        ...signals.sellSignals.map(signal => ({ ...signal, shares: sharesPerTrade })),
+      ].sort((a, b) => a.day - b.day || (a.type === 'buy' ? -1 : 1));
+
+      const lots = [];
+      let realizedProfit = 0;
+      let sharesHeld = 0;
+      let buyCount = 0;
+      let sellCount = 0;
+
+      for (const event of events) {
+        if (event.type === 'buy') {
+          lots.push({ shares: event.shares, price: event.price });
+          sharesHeld += event.shares;
+          buyCount += 1;
+          continue;
+        }
+
+        let remainingToSell = Math.min(event.shares, sharesHeld);
+        if (remainingToSell <= 0) continue;
+        sellCount += 1;
+        sharesHeld -= remainingToSell;
+        while (remainingToSell > 0 && lots.length) {
+          const lot = lots[0];
+          const qty = Math.min(lot.shares, remainingToSell);
+          realizedProfit += (event.price - lot.price) * qty;
+          lot.shares -= qty;
+          remainingToSell -= qty;
+          if (lot.shares <= 0) lots.shift();
+        }
+      }
+
+      const finalPrice = consensus[consensus.length - 1] ?? latestPrice;
+      let unrealizedProfit = 0;
+      for (const lot of lots) unrealizedProfit += (finalPrice - lot.price) * lot.shares;
+      const totalProfit = realizedProfit + unrealizedProfit;
+
+      return {
+        buySignals: signals.buySignals,
+        sellSignals: signals.sellSignals,
+        buyCount,
+        sellCount,
+        sharesHeld,
+        sharesPerTrade,
+        realizedProfit,
+        unrealizedProfit,
+        totalProfit,
+        finalPrice,
+        firstSignalDate: events.length ? addDaysIso(latestDate, events[0].day + 1) : null,
+        lastSignalDate: events.length ? addDaysIso(latestDate, events[events.length - 1].day + 1) : null,
+      };
+    }
+
+    function updateTradeVisualization() {
+      updateSignalSliderReadouts();
+      if (!lastAnalysisResult) return;
+
+      const { dataset, latestPrice, projection, candidatePool, configs } = lastAnalysisResult;
+      const settings = getSignalSettings();
+      const signals = buildTradeSignals(
+        projection.medianBand,
+        projection.lowerBand,
+        projection.upperBand,
+        projection.supportCurve,
+        projection.anchors,
+        settings.intensity,
+      );
+      const tradePlan = simulateTradePlan(
+        projection.medianBand,
+        latestPrice,
+        dataset.latestDate,
+        signals,
+        settings.sharesPerTrade,
+      );
+
+      renderChart(
+        latestPrice,
+        projection.medianBand,
+        projection.lowerBand,
+        projection.upperBand,
+        dataset.latestDate,
+        tradePlan,
+      );
+      loadStats({
+        rowCount: dataset.rows.length,
+        latestPrice,
+        memberCount: projection.members.length,
+        configCount: configs.length,
+        consensus: projection.medianBand,
+        latestDate: dataset.latestDate,
+        tradePlan,
+      });
+
+      setMessage(
+        `Analysis complete.
+` +
+        `Dataset: ${dataset.savedName || dataset.baseName || 'Unsaved dataset'}
+` +
+        `Candidate pool: ${candidatePool.length}
+` +
+        `Stable configs kept: ${configs.length}
+` +
+        `Consensus members kept: ${projection.members.length}
+` +
+        `Buy signals: ${tradePlan.buyCount}
+` +
+        `Sell signals: ${tradePlan.sellCount}
+` +
+        `Projected strategy P/L: ${formatMoney(tradePlan.totalProfit)}
+` +
+        `Open shares at projection end: ${tradePlan.sharesHeld}`
+      );
+    }
+
+    function formatMoney(value) {
+      const safe = Number.isFinite(value) ? value : 0;
+      return `${safe >= 0 ? '+' : '-'}$${Math.abs(safe).toFixed(2)}`;
+    }
+
+    function renderChart(latestPrice, consensus, lowerBand, upperBand, latestCsvDate, tradePlan = null) {
       const ctx = document.getElementById('chart');
       if (chartInstance) chartInstance.destroy();
 
-      const labels = buildProjectedDateLabels(latestCsvDate, meanFutureLine.length);
+      const labels = buildProjectedDateLabels(latestCsvDate, consensus.length);
+      const buyMarkers = Array(consensus.length).fill(null);
+      const sellMarkers = Array(consensus.length).fill(null);
+      if (tradePlan) {
+        tradePlan.buySignals.forEach(signal => {
+          if (signal.day >= 0 && signal.day < buyMarkers.length) buyMarkers[signal.day] = signal.price;
+        });
+        tradePlan.sellSignals.forEach(signal => {
+          if (signal.day >= 0 && signal.day < sellMarkers.length) sellMarkers[signal.day] = signal.price;
+        });
+      }
+
       chartInstance = new Chart(ctx, {
         type: 'line',
         data: {
           labels,
           datasets: [
             {
-              label: 'Mean projected future',
-              data: meanFutureLine,
-              borderColor: '#7aa2ff',
-              backgroundColor: 'rgba(122, 162, 255, 0.15)',
-              borderWidth: 3,
+              label: 'Lower band',
+              data: lowerBand,
+              borderColor: 'rgba(122, 162, 255, 0)',
               pointRadius: 0,
               tension: 0.2,
             },
             {
+              label: 'Consensus band',
+              data: upperBand,
+              borderColor: 'rgba(122, 162, 255, 0)',
+              backgroundColor: 'rgba(122, 162, 255, 0.16)',
+              fill: '-1',
+              pointRadius: 0,
+              tension: 0.2,
+            },
+            {
+              label: 'Structural consensus',
+              data: consensus,
+              borderColor: '#7aa2ff',
+              backgroundColor: 'rgba(122, 162, 255, 0.15)',
+              borderWidth: 3,
+              pointRadius: 0,
+              tension: 0.22,
+            },
+            {
+              label: 'Buy points',
+              data: buyMarkers,
+              borderColor: '#7ee787',
+              backgroundColor: '#7ee787',
+              pointBackgroundColor: '#7ee787',
+              pointBorderColor: '#7ee787',
+              pointRadius: 5,
+              pointHoverRadius: 6,
+              showLine: false,
+              tension: 0,
+            },
+            {
+              label: 'Sell points',
+              data: sellMarkers,
+              borderColor: '#ff7b72',
+              backgroundColor: '#ff7b72',
+              pointBackgroundColor: '#ff7b72',
+              pointBorderColor: '#ff7b72',
+              pointRadius: 5,
+              pointHoverRadius: 6,
+              showLine: false,
+              tension: 0,
+            },
+            {
               label: 'Current latest price',
-              data: Array(meanFutureLine.length).fill(latestPrice),
+              data: Array(consensus.length).fill(latestPrice),
               borderColor: '#7ee787',
               borderDash: [6, 6],
               borderWidth: 1.5,
@@ -743,7 +1588,16 @@
             tooltip: {
               callbacks: {
                 title: (items) => items.length ? items[0].label : '',
-                label: (ctx) => `${ctx.dataset.label}: ${Number(ctx.parsed.y).toFixed(4)}`
+                label: (ctx) => {
+                  const value = Number(ctx.parsed.y);
+                  if (ctx.dataset.label === 'Buy points' && value) {
+                    return `Buy: ${value.toFixed(4)}`;
+                  }
+                  if (ctx.dataset.label === 'Sell points' && value) {
+                    return `Sell: ${value.toFixed(4)}`;
+                  }
+                  return `${ctx.dataset.label}: ${value.toFixed(4)}`;
+                }
               }
             }
           },
@@ -754,7 +1608,7 @@
                 maxRotation: 45,
                 minRotation: 45,
                 autoSkip: true,
-                maxTicksLimit: 10,
+                maxTicksLimit: 12,
               },
               grid: { color: 'rgba(157, 176, 221, 0.12)' },
               title: { display: true, text: 'Projected date', color: '#9db0dd' }
@@ -769,91 +1623,139 @@
       });
     }
 
-    function renderMatchesTable(matches) {
+    function renderMatchesTable(matches, dataset) {
       const body = document.getElementById('resultsBody');
       body.innerHTML = '';
-      matches.forEach((m, idx) => {
+      matches.slice(0, 18).forEach((m, idx) => {
         const tr = document.createElement('tr');
+        const startDate = dataset.rows[m.historicalStartIndex]?.date || '-';
+        const endDate = dataset.rows[m.historicalEndIndex]?.date || '-';
         tr.innerHTML = `
           <td>${idx + 1}</td>
+          <td>${m.latestWindow}</td>
           <td>${m.patternLength}</td>
-          <td>${m.similarityPercent.toFixed(2)}%</td>
-          <td>${m.historicalStartIndex} → ${m.historicalEndIndex}</td>
-          <td>${m.scaleFactor.toFixed(6)}</td>
+          <td>${m.score.toFixed(2)}</td>
+          <td>${m.selectionCount}×</td>
+          <td>${formatIsoDate(startDate)} → ${formatIsoDate(endDate)}</td>
         `;
         body.appendChild(tr);
       });
+    }
+
+    function renderAnchors(anchors, latestDate) {
+      const lowList = document.getElementById('lowAnchorList');
+      const highList = document.getElementById('highAnchorList');
+      lowList.innerHTML = '';
+      highList.innerHTML = '';
+
+      const lows = anchors.filter(a => a.type === 'low').slice(0, 6);
+      const highs = anchors.filter(a => a.type === 'high').slice(0, 6);
+
+      function appendItems(target, items) {
+        if (!items.length) {
+          target.innerHTML = '<div class="tiny-note">No strong anchors found.</div>';
+          return;
+        }
+        items.forEach(anchor => {
+          const el = document.createElement('div');
+          el.className = 'anchor-item';
+          el.innerHTML = `
+            <span>${formatIsoDate(addDaysIso(latestDate, anchor.day + 1))}</span>
+            <span>${(anchor.strength * 100).toFixed(1)}%</span>
+          `;
+          target.appendChild(el);
+        });
+      }
+
+      appendItems(lowList, lows);
+      appendItems(highList, highs);
     }
 
     function setMessage(text) {
       document.getElementById('message').textContent = text;
     }
 
-    function loadStats({ rowCount, latestPrice, matches, projectedDays, meanFutureLine, latestDate }) {
+    function loadStats({ rowCount, latestPrice, memberCount, configCount, consensus, latestDate, tradePlan }) {
       document.getElementById('pillPrices').textContent = `Rows: ${rowCount}`;
       document.getElementById('pillLatest').textContent = `Latest: ${latestPrice.toFixed(4)} on ${formatIsoDate(latestDate)}`;
-      document.getElementById('pillMatches').textContent = `Matches kept: ${matches.length}`;
-      document.getElementById('pillProjection').textContent = `Projected days: ${projectedDays}`;
+      document.getElementById('pillMembers').textContent = `Ensemble members: ${memberCount}`;
+      document.getElementById('pillConfigs').textContent = `Configs kept: ${configCount}`;
+      document.getElementById('pillProjection').textContent = `Projected days: ${PROJECTED_DAYS}`;
 
       const startDate = addDaysIso(latestDate, 1);
-      const endDate = addDaysIso(latestDate, projectedDays);
-
+      const endDate = addDaysIso(latestDate, PROJECTED_DAYS);
       document.getElementById('statStartDate').textContent = formatIsoDate(startDate);
       document.getElementById('statEndDate').textContent = formatIsoDate(endDate);
-      document.getElementById('statDay1').textContent = meanFutureLine[0] ? meanFutureLine[0].toFixed(4) : '-';
-      document.getElementById('statDayLast').textContent = meanFutureLine.length ? meanFutureLine[meanFutureLine.length - 1].toFixed(4) : '-';
-      const pct = meanFutureLine.length ? ((meanFutureLine[meanFutureLine.length - 1] - latestPrice) / latestPrice) * 100 : 0;
-      document.getElementById('statChange').textContent = `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%`;
-      document.getElementById('statBest').textContent = matches.length ? `${matches[0].similarityPercent.toFixed(2)}%` : '-';
-    }
+      document.getElementById('statDayLast').textContent = consensus[consensus.length - 1]?.toFixed(4) || '-';
 
-    function getConfig() {
-      return {
-        latestWindow: Number(document.getElementById('latestWindow').value),
-        minPattern: Number(document.getElementById('minPattern').value),
-        maxPattern: Number(document.getElementById('maxPattern').value),
-        topK: Number(document.getElementById('topK').value),
-        projectedDays: Number(document.getElementById('projectedDays').value),
-        overlapThreshold: Number(document.getElementById('overlapThreshold').value),
-      };
+      const pct = consensus.length ? ((consensus[consensus.length - 1] - latestPrice) / latestPrice) * 100 : 0;
+      document.getElementById('statChange').textContent = `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%`;
+
+      const profitEl = document.getElementById('statProfit');
+      const summaryEl = document.getElementById('statTradeSummary');
+      if (!tradePlan) {
+        profitEl.textContent = '-';
+        profitEl.classList.remove('profit-positive', 'profit-negative');
+        summaryEl.textContent = '-';
+        return;
+      }
+
+      profitEl.textContent = `${formatMoney(tradePlan.totalProfit)} (${tradePlan.sharesPerTrade} sh/trade)`;
+      profitEl.classList.remove('profit-positive', 'profit-negative');
+      profitEl.classList.add(tradePlan.totalProfit >= 0 ? 'profit-positive' : 'profit-negative');
+      summaryEl.textContent = `${tradePlan.buyCount} buys · ${tradePlan.sellCount} sells · ${tradePlan.sharesHeld} open`;
     }
 
     function getWorkingDataset() {
       return activeDataset || uploadedDataset;
     }
 
-    function runAnalysis() {
+    async function runAnalysis() {
       try {
         const dataset = getWorkingDataset();
-        if (!dataset) throw new Error('Please upload a CSV, load sample data, or load a saved dataset first.');
+        if (!dataset) throw new Error('Please upload a CSV, load data, or load a saved dataset first.');
 
-        const config = getConfig();
         const closePrices = getClosePrices(dataset);
-        const { finalMatches } = findTopPatternMatches(closePrices, config);
-        if (!finalMatches.length) throw new Error('No matches found with the current settings.');
+        if (closePrices.length < 260) {
+          throw new Error('This automatic version needs more history. Try at least 260 usable price rows.');
+        }
+
+        setMessage('Running automatic ensemble sweep...');
+        await new Promise(resolve => setTimeout(resolve, 0));
+
+        const candidatePool = buildCandidatePool(closePrices);
+        if (!candidatePool.length) throw new Error('No candidate pool could be built from this dataset.');
+
+        setMessage('Scoring and filtering repeating regimes...');
+        await new Promise(resolve => setTimeout(resolve, 0));
+
+        const configs = buildConfigSweep(candidatePool);
+        if (!configs.length) throw new Error('No stable configurations survived the sweep.');
+
+        const supportedCandidates = aggregateSupportedCandidates(configs);
+        if (!supportedCandidates.length) throw new Error('No supported candidates remained after consensus filtering.');
+
+        setMessage('Building 365-day structural consensus...');
+        await new Promise(resolve => setTimeout(resolve, 0));
 
         const latestPrice = closePrices[closePrices.length - 1];
-        const meanFutureLine = buildMeanFutureLine(finalMatches, latestPrice, config.projectedDays);
+        const projection = buildConsensusProjection(supportedCandidates, latestPrice);
 
-        renderChart(latestPrice, meanFutureLine, dataset.latestDate);
-        renderMatchesTable(finalMatches);
-        loadStats({
-          rowCount: dataset.rows.length,
+        renderMatchesTable(supportedCandidates, dataset);
+        renderAnchors(projection.anchors, dataset.latestDate);
+
+        lastAnalysisResult = {
+          dataset,
           latestPrice,
-          matches: finalMatches,
-          projectedDays: config.projectedDays,
-          meanFutureLine,
-          latestDate: dataset.latestDate,
-        });
+          candidatePool,
+          configs,
+          supportedCandidates,
+          projection,
+        };
 
-        setMessage(
-          `Analysis complete.\n` +
-          `Dataset: ${dataset.savedName || dataset.baseName || 'Unsaved dataset'}\n` +
-          `Latest CSV date: ${formatIsoDate(dataset.latestDate)}\n` +
-          `Top matches kept: ${finalMatches.length}\n` +
-          `Best similarity: ${finalMatches[0].similarityPercent.toFixed(2)}%`
-        );
+        updateTradeVisualization();
       } catch (err) {
+        lastAnalysisResult = null;
         setMessage(err.message || String(err));
       }
     }
@@ -899,14 +1801,20 @@
     document.getElementById('runBtn').addEventListener('click', runAnalysis);
     document.getElementById('saveBtn').addEventListener('click', saveUploadedDataset);
     document.getElementById('deleteAllBtn').addEventListener('click', deleteAllDatasets);
+    document.getElementById('signalIntensity').addEventListener('input', updateTradeVisualization);
+    document.getElementById('sharesPerTrade').addEventListener('input', updateTradeVisualization);
 
     document.getElementById('sampleBtn').addEventListener('click', () => {
       const rows = [];
       let v = 100;
       const latestDate = parseDateToIso(new Date().toISOString().slice(0, 10));
-      const startDate = addDaysIso(latestDate, -499);
-      for (let i = 0; i < 500; i++) {
-        v += Math.sin(i / 7) * 1.2 + Math.cos(i / 13) * 0.8 + (Math.random() - 0.5) * 1.5;
+      const startDate = addDaysIso(latestDate, -999);
+      for (let i = 0; i < 1000; i++) {
+        const waveA = Math.sin(i / 11) * 1.3;
+        const waveB = Math.cos(i / 37) * 2.1;
+        const waveC = Math.sin(i / 97) * 4.5;
+        const drift = i > 1100 ? 0.06 : 0.03;
+        v += waveA + waveB + waveC + drift + (Math.random() - 0.5) * 1.25;
         rows.push({ date: addDaysIso(startDate, i), close: Number(v.toFixed(4)) });
       }
       const preferredName = document.getElementById('datasetName').value || 'SAMPLE';
@@ -922,6 +1830,7 @@
       setMessage(`Loaded sample dataset: ${uploadedDataset.savedName}`);
     });
 
+    updateSignalSliderReadouts();
     renderLibrary();
   </script>
 </body>
